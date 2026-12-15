@@ -130,10 +130,11 @@ ${p.role?`<p class="role">${esc(p.role)}</p>`:''}
 ${p.looking?`<p><span class="k">Looking for</span>${esc(p.looking)}</p>`:''}
 ${p.help?`<p><span class="k">Can help with</span>${esc(p.help)}</p>`:''}
 ${p.where?`<p class="where"><span class="k">Find me</span>${esc(p.where)}</p>`:''}
-<div class="foot">${!isMe&&p.ph?`<button class="mine" data-c="${esc(p.id)}" type="button">Edit (my card)</button>`:''}${isMe?'<button class="ghost" data-e="1" type="button">Edit my card</button>':''}${!isMe&&mine()?`<button class="wave${myWaves.has(p.id)?' on':''}" data-w="${esc(p.id)}" type="button">${myWaves.has(p.id)?'Waved':'Wave, let’s meet'}</button>`:''}${waved?'<span class="waved">Waved at you</span>':''}${li}</div>
+<div class="foot"><button class="mine" data-c="${esc(p.id)}" type="button">Edit</button>${!isMe&&mine()?`<button class="wave${myWaves.has(p.id)?' on':''}" data-w="${esc(p.id)}" type="button">${myWaves.has(p.id)?'Waved':'Wave, let’s meet'}</button>`:''}${waved?'<span class="waved">Waved at you</span>':''}${li}</div>
 </article>`}).join('');
 }
-function openForm(){const p=mine()||{};fields.forEach(k=>$(k).value=p[k]||(k==='status'?'open':''));$('pin').value='';$('pin').placeholder=mine()?.ph?'Leave blank to keep your PIN':'e.g. 4821';f.hidden=false;$('name').focus()}
+let editId=null;
+function openForm(id){editId=id||me;const p=people.get(editId)||{};f.querySelector('h2').textContent=editId===me?'My card':'Edit card: '+(p.name||'');fields.forEach(k=>$(k).value=p[k]||(k==='status'?'open':''));$('pin').value='';$('pin').placeholder=p.ph?'Leave blank to keep your PIN':'e.g. 4821';f.hidden=false;$('name').focus()}
 async function hash(u,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u+':'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let claim=null;
 $('pinx').onclick=()=>{$('pinbox').hidden=true};
@@ -141,16 +142,16 @@ $('edit2').onclick=()=>{const c=[...people.values()].filter(p=>p.name&&p.ph&&p.i
 $('pf').onsubmit=async e=>{e.preventDefault();if(!$('pickl').hidden)claim=$('pick').value;const p=people.get(claim);if(!p)return;
   if(await hash(claim,$('pinin').value.trim())===p.ph){me=claim;try{localStorage.setItem('wh_id',me)}catch{}$('pinbox').hidden=true;render();openForm();scrollTo({top:0,behavior:'smooth'})}
   else $('pinmsg').textContent='That PIN does not match. Try again.'};
-$('edit').onclick=openForm;
+$('edit').onclick=()=>openForm(me);
 $('qr').onclick=()=>{$('qrbox').hidden=false};
 $('qrclose').onclick=()=>{$('qrbox').hidden=true};
 $('qrbox').onclick=e=>{if(e.target.id==='qrbox')$('qrbox').hidden=true};
 $('cancel').onclick=()=>{f.hidden=true};
 $('search').oninput=e=>{q=e.target.value;render()};
 let saving=false;
-async function save(patch){
-  if(saving)return false;saving=true;
-  const cur=mine()||{waving:[]};const d={uid:me,waving:cur.waving,ph:cur.ph||''};
+async function save(patch,id){
+  id=id||me;if(saving)return false;saving=true;
+  const cur=people.get(id)||{waving:[]};const d={uid:id,waving:cur.waving,ph:cur.ph||''};
   fields.forEach(k=>d[k]=cur[k]||'');Object.assign(d,patch);
   try{
     const r=await fetch(BASE,{method:'POST',body:JSON.stringify(d)});
@@ -162,15 +163,15 @@ async function save(patch){
 f.onsubmit=async e=>{
   e.preventDefault();const v={};fields.forEach(k=>v[k]=$(k).value.trim());
   if(v.li&&!/^https?:\/\//i.test(v.li))v.li='https://'+v.li;
-  if(!v.name)return;const pin=$('pin').value.trim();if(pin){if(!/^[0-9]{4,6}$/.test(pin)){$('note').textContent='PIN must be 4 to 6 digits.';$('pin').focus();return}v.ph=await hash(me,pin)}$('save').disabled=true;const ok=await save(v);$('save').disabled=false;
+  if(!v.name)return;const pin=$('pin').value.trim();if(pin){if(!/^[0-9]{4,6}$/.test(pin)){$('note').textContent='PIN must be 4 to 6 digits.';$('pin').focus();return}v.ph=await hash(editId||me,pin)}$('save').disabled=true;const ok=await save(v,editId||me);$('save').disabled=false;
   if(ok){f.hidden=true;scrollTo({top:0,behavior:'smooth'})}
 };
 $('list').onclick=e=>{
-  const c=e.target.closest('[data-c]');if(c){claim=c.dataset.c;$('pickl').hidden=true;$('pinin').value='';$('pinmsg').textContent='';$('pinbox').hidden=false;$('pinin').focus();return}
+  const c=e.target.closest('[data-c]');if(c){const id=c.dataset.c,pp=people.get(id);if(id===me||!pp?.ph){openForm(id);scrollTo({top:0,behavior:'smooth'});return}claim=id;$('pickl').hidden=true;$('pinin').value='';$('pinmsg').textContent='';$('pinbox').hidden=false;$('pinin').focus();return}
   if(e.target.closest('[data-e]')){openForm();scrollTo({top:0,behavior:'smooth'});return}
   const b=e.target.closest('[data-w]');if(!b||!mine())return;
   const w=new Set(mine().waving);w.has(b.dataset.w)?w.delete(b.dataset.w):w.add(b.dataset.w);
-  save({waving:[...w]});
+  save({waving:[...w]},me);
 };
 let timer=setTimeout(()=>{if(!live)$('note').textContent='The board is taking a while to load. Check your connection.'},10000);
 const onMsg=m=>{if(m.event!=='message')return;apply(m);if(!document.activeElement?.closest?.('#f'))render()};
