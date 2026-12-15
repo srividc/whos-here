@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who's here</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eafff4);--soft:light-dark(#5a5a5a,#a8c9b8);--card:light-dark(#fff,#0a2219);--line:light-dark(#e4e4e4,#1d3d30);--em:#00a86b;--pink:#ffd6e0;--pinkInk:#5b0a22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--em);color:#fff;padding:22px 16px 18px}
+.w{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0;max-width:60ch}
+#count{font-weight:600}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #ffe600;outline-offset:2px}
+.primary{background:#0b0b0b;color:#fff}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+main{padding:16px}
+#waves{background:var(--pink);color:var(--pinkInk);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:600}
+#waves:empty{display:none}
+#note{color:var(--soft);font-size:14px;margin:0 0 12px}
+#note:empty{display:none}
+form{background:var(--pink);color:var(--pinkInk);border-radius:14px;padding:16px;margin-bottom:18px;display:grid;gap:12px}
+form[hidden]{display:none}
+form h2{margin:0;font-size:22px}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid #0b0b0b22;background:#fff;color:#0b0b0b;width:100%}
+textarea{min-height:64px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#search{border-color:var(--line);background:var(--card);color:var(--ink);margin-bottom:14px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start}
+.card.me{border:2px solid var(--em)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card h3{margin:0;font-size:19px;line-height:1.2}
+.role{color:var(--soft);margin:0}
+.chip{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--line)}
+.chip.open{background:var(--em);color:#fff}
+.chip.later{background:var(--pink);color:var(--pinkInk)}
+.k{font-size:13px;font-weight:600;color:var(--em);display:block}
+.card p{margin:0}
+.where{background:light-dark(#f3f3f3,#0f2e22);border-radius:8px;padding:6px 10px}
+.foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.wave{background:var(--em);color:#fff}
+.wave.on{background:#0b0b0b}
+.waved{font-size:13px;font-weight:600;background:var(--pink);color:var(--pinkInk);padding:3px 9px;border-radius:99px}
+.li{color:var(--em);font-weight:600}
+.empty{color:var(--soft);padding:30px 0;text-align:center}
+</style></head><body>
+<header><div class="w">
+<h1>Who's here</h1>
+<p>Add your card, say where you are sitting, and wave at anyone you'd like to meet. <span id="count"></span></p>
+<div class="bar"><button class="primary" id="edit" type="button">Add my card</button></div>
+</div></header>
+<main class="w">
+<p id="note">Connecting to the board…</p>
+<div id="waves"></div>
+<form id="f" hidden>
+<h2>My card</h2>
+<div class="row2">
+<label>Name<input id="name" maxlength="60" required autocomplete="name"></label>
+<label>What I do<input id="role" maxlength="100" placeholder="e.g. Founder, B2B fintech"></label>
+</div>
+<label>Looking for at today's event<textarea id="looking" maxlength="240" placeholder="e.g. Co-founder with ML background, early customers in retail"></textarea></label>
+<label>I can help with<textarea id="help" maxlength="240" placeholder="e.g. Fundraising intros, product feedback"></textarea></label>
+<div class="row2">
+<label>Where I am right now<input id="where" maxlength="120" placeholder="e.g. Table 4, blue jacket, by the coffee"></label>
+<label>Status<select id="status"><option value="open">Open to chat</option><option value="later">Catch me later</option><option value="busy">Heads down</option></select></label>
+</div>
+<label>LinkedIn (optional)<input id="li" maxlength="200" inputmode="url" placeholder="https://linkedin.com/in/…"></label>
+<div class="acts"><button class="primary" type="submit" id="save">Save my card</button><button class="ghost" type="button" id="cancel">Close</button></div>
+</form>
+<input id="search" type="search" placeholder="Search names, skills, what people need…" aria-label="Search">
+<div id="list"><p class="empty">Loading…</p></div>
+</main>
+<script>
+{
+const TOPIC='whoshere-2d2eb34d68f8f5ea1ab9', BASE='https://ntfy.sh/'+TOPIC;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={open:['Open to chat','open'],later:['Catch me later','later'],busy:['Heads down','']};
+let me=null;try{me=localStorage.getItem('wh_id')}catch{}
+if(!me){me=Math.random().toString(36).slice(2,12);try{localStorage.setItem('wh_id',me)}catch{}}
+const people=new Map(),seen=new Set();let q='',live=false;
+const f=$('f'),fields=['name','role','looking','help','where','status','li'];
+function mine(){return people.get(me)}
+function apply(m){
+  if(seen.has(m.id))return;seen.add(m.id);
+  let d;try{d=JSON.parse(m.message)}catch{return}
+  if(!d||typeof d.uid!=='string'||d.uid.length>40)return;
+  const t=(m.time||0)*1000;const cur=people.get(d.uid);
+  if(cur&&cur.updatedAt>t)return;
+  const p={id:d.uid,updatedAt:t,waving:Array.isArray(d.waving)?d.waving.slice(0,200).map(String):[]};
+  fields.forEach(k=>p[k]=String(d[k]??'').slice(0,300));
+  if(d.deleted)people.delete(d.uid);else people.set(d.uid,p);
+}
+function render(){
+  const all=[...people.values()].filter(p=>p.name);
+  $('count').textContent=all.length?`${all.length} ${all.length===1?'person':'people'} on the board.`:'';
+  $('edit').textContent=mine()?'Edit my card':'Add my card';
+  const myWaves=new Set(mine()?.waving||[]);
+  const wavers=all.filter(p=>p.id!==me&&p.waving.includes(me));
+  $('waves').textContent=wavers.length?`${wavers.map(p=>p.name).join(', ')} ${wavers.length===1?'wants':'want'} to meet you. Look for their card below.`:'';
+  const t=q.toLowerCase();
+  const list=all.filter(p=>!t||[p.name,p.role,p.looking,p.help,p.where].join(' ').toLowerCase().includes(t))
+    .sort((a,b)=>(b.id===me)-(a.id===me)||b.updatedAt-a.updatedAt);
+  if(!list.length){$('list').innerHTML=`<p class="empty">${all.length?'No one matches that search.':'No cards yet. Be the first: tap Add my card.'}</p>`;return}
+  $('list').innerHTML=list.map(p=>{
+    const s=ST[p.status]||ST.open,isMe=p.id===me,waved=p.waving.includes(me);
+    const li=/^https:\/\//i.test(p.li)?`<a class="li" href="${esc(p.li)}" target="_blank" rel="noopener">LinkedIn</a>`:'';
+    return `<article class="card${isMe?' me':''}">
+<div class="top"><h3>${esc(p.name)}${isMe?' (you)':''}</h3><span class="chip ${s[1]}">${s[0]}</span></div>
+${p.role?`<p class="role">${esc(p.role)}</p>`:''}
+${p.looking?`<p><span class="k">Looking for</span>${esc(p.looking)}</p>`:''}
+${p.help?`<p><span class="k">Can help with</span>${esc(p.help)}</p>`:''}
+${p.where?`<p class="where"><span class="k">Find me</span>${esc(p.where)}</p>`:''}
+<div class="foot">${!isMe&&mine()?`<button class="wave${myWaves.has(p.id)?' on':''}" data-w="${esc(p.id)}" type="button">${myWaves.has(p.id)?'Waved':'Wave, let’s meet'}</button>`:''}${waved?'<span class="waved">Waved at you</span>':''}${li}</div>
+</article>`}).join('');
+}
+function openForm(){const p=mine()||{};fields.forEach(k=>$(k).value=p[k]||(k==='status'?'open':''));f.hidden=false;$('name').focus()}
+$('edit').onclick=openForm;
+$('cancel').onclick=()=>{f.hidden=true};
+$('search').oninput=e=>{q=e.target.value;render()};
+let saving=false;
+async function save(patch){
+  if(saving)return false;saving=true;
+  const cur=mine()||{waving:[]};const d={uid:me,waving:cur.waving};
+  fields.forEach(k=>d[k]=cur[k]||'');Object.assign(d,patch);
+  try{
+    const r=await fetch(BASE,{method:'POST',body:JSON.stringify(d)});
+    if(!r.ok)throw new Error(r.status);
+    const m=await r.json();apply(m);$('note').textContent='';render();return true;
+  }catch(e){$('note').textContent='Could not save. Check your connection and try again in a few seconds.';return false}
+  finally{saving=false}
+}
+f.onsubmit=async e=>{
+  e.preventDefault();const v={};fields.forEach(k=>v[k]=$(k).value.trim());
+  if(v.li&&!/^https?:\/\//i.test(v.li))v.li='https://'+v.li;
+  if(!v.name)return;$('save').disabled=true;const ok=await save(v);$('save').disabled=false;
+  if(ok){f.hidden=true;scrollTo({top:0,behavior:'smooth'})}
+};
+$('list').onclick=e=>{
+  const b=e.target.closest('[data-w]');if(!b||!mine())return;
+  const w=new Set(mine().waving);w.has(b.dataset.w)?w.delete(b.dataset.w):w.add(b.dataset.w);
+  save({waving:[...w]});
+};
+let timer=setTimeout(()=>{if(!live)$('note').textContent='The board is taking a while to load. Check your connection.'},10000);
+const onMsg=m=>{if(m.event!=='message')return;apply(m);if(!document.activeElement?.closest?.('#f'))render()};
+fetch(BASE+'/json?poll=1&since=all').then(r=>r.text()).then(t=>{
+  t.split('\n').forEach(l=>{if(l.trim())try{const m=JSON.parse(l);if(m.event==='message')apply(m)}catch{}});
+  live=true;clearTimeout(timer);$('note').textContent='';render();
+  if(!mine()&&f.hidden){try{if(!sessionStorage.getItem('asked')){sessionStorage.setItem('asked','1');openForm()}}catch{openForm()}}
+  const es=new EventSource(BASE+'/sse?since='+Math.floor(Date.now()/1000-60));
+  es.onmessage=e=>{try{onMsg(JSON.parse(e.data))}catch{}};
+}).catch(()=>{$('note').textContent='The board could not load. Reload the page to try again.'});
+}
+</script>
+<footer class="w" style="padding:8px 16px 32px;color:var(--soft);font-size:13px">Public board for today's event: anyone with the link can see these cards, and they disappear after about 12 hours. No sign-up needed.</footer>
+</body></html>
