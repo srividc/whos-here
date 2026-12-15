@@ -124,7 +124,7 @@ ${p.role?`<p class="role">${esc(p.role)}</p>`:''}
 ${p.looking?`<p><span class="k">Looking for</span>${esc(p.looking)}</p>`:''}
 ${p.help?`<p><span class="k">Can help with</span>${esc(p.help)}</p>`:''}
 ${p.where?`<p class="where"><span class="k">Find me</span>${esc(p.where)}</p>`:''}
-<div class="foot">${!isMe&&mine()?`<button class="wave${myWaves.has(p.id)?' on':''}" data-w="${esc(p.id)}" type="button">${myWaves.has(p.id)?'Waved':'Wave, let’s meet'}</button>`:''}${waved?'<span class="waved">Waved at you</span>':''}${li}</div>
+<div class="foot">${isMe?'<button class="ghost" data-e="1" type="button">Edit my card</button>':''}${!isMe&&mine()?`<button class="wave${myWaves.has(p.id)?' on':''}" data-w="${esc(p.id)}" type="button">${myWaves.has(p.id)?'Waved':'Wave, let’s meet'}</button>`:''}${waved?'<span class="waved">Waved at you</span>':''}${li}</div>
 </article>`}).join('');
 }
 function openForm(){const p=mine()||{};fields.forEach(k=>$(k).value=p[k]||(k==='status'?'open':''));f.hidden=false;$('name').focus()}
@@ -153,6 +153,7 @@ f.onsubmit=async e=>{
   if(ok){f.hidden=true;scrollTo({top:0,behavior:'smooth'})}
 };
 $('list').onclick=e=>{
+  if(e.target.closest('[data-e]')){openForm();scrollTo({top:0,behavior:'smooth'});return}
   const b=e.target.closest('[data-w]');if(!b||!mine())return;
   const w=new Set(mine().waving);w.has(b.dataset.w)?w.delete(b.dataset.w):w.add(b.dataset.w);
   save({waving:[...w]});
